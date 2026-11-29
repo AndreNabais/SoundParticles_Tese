@@ -109,7 +109,9 @@ void Microphone::update_recv_sound(const std::vector<Source>& sources_vec, int c
             }
         }
 
-        float carried_distance = Distance_source_microphone(source.getSourcePositions()[current_sample], mic_pos_now);
+        const std::vector<Position>& source_positions = source.getSourcePositions(); // one call per source, before the loop
+
+        float carried_distance = Distance_source_microphone(source_positions[current_sample], mic_pos_now);
 
         // emitted_sample is the sample index of the source's buffer that we are currently checking if it has reached the microphone. we start from the current sample of the microphone and go backwards in time to find the source sample that corresponds to the sound arriving at the microphone now.
         for (int emitted_sample = current_sample; emitted_sample >= lowest_sample ; emitted_sample--){
@@ -120,7 +122,7 @@ void Microphone::update_recv_sound(const std::vector<Source>& sources_vec, int c
             distance_check = carried_distance;
             sound_distance = c*(mic_time - source_time); 
             //prev_sound_distance = c*(mic_time - prev_source_time);
-            prev_distance_check = Distance_source_microphone(source.getSourcePositions()[emitted_sample - 1], mic_pos_now); //usar index do vetor
+            prev_distance_check = Distance_source_microphone(source_positions[emitted_sample - 1], mic_pos_now); //usar index do vetor
             carried_distance = prev_distance_check; // update the carried distance for the next iteration
 
             //offset parameter is created to check how many mic samples away the sound from the source sample is from the current mic sample.
@@ -163,7 +165,7 @@ void Microphone::update_recv_sound(const std::vector<Source>& sources_vec, int c
             //only emissions that do land here get the expensive work
 
             //directional gain based on the polar pattern of the microphone
-            src_pos_emit = source.getSourcePositions()[emitted_sample]; //position of the source at the time of emission
+            src_pos_emit = source_positions[emitted_sample]; //position of the source at the time of emission
             gain = directional_gain(src_pos_emit, mic_pos_now);
 
             //Attenuation
@@ -210,4 +212,3 @@ void Microphone::update_recv_sound(const std::vector<Source>& sources_vec, int c
         }
     }
 }
-
